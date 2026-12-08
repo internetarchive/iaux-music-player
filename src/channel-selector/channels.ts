@@ -1,6 +1,6 @@
 import { html, TemplateResult } from 'lit';
-import { optionInterface } from '@internetarchive/ia-dropdown/dist/src/ia-dropdown';
-import '@internetarchive/ia-dropdown/dist/src/ia-icon-label';
+import { OptionInterface } from '@internetarchive/elements/ia-dropdown/ia-dropdown';
+import '@internetarchive/elements/ia-dropdown/ia-icon-label';
 import { styleMap } from 'lit/directives/style-map.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -31,7 +31,7 @@ export type channelSpecs = {
 export type optionOnClickCallback =
   | Event
   | CustomEvent
-  | optionInterface
+  | OptionInterface
   | undefined;
 
 type iconInterface = {
@@ -233,7 +233,7 @@ export const iaLinkDropdownOption = ({
   onClick,
   href,
   selectedOption,
-}: dropdownOptionsInterface): optionInterface => {
+}: dropdownOptionsInterface): OptionInterface => {
   const selectedHandler = (x: optionOnClickCallback) => {
     onClick(x);
   };
@@ -252,7 +252,7 @@ export const iaButtonDropdownOption = ({
   samples,
   onClick,
   selectedOption,
-}: dropdownOptionsInterface): optionInterface => {
+}: dropdownOptionsInterface): OptionInterface => {
   const selectedHandler = (x: optionOnClickCallback) => {
     onClick(x);
   };
@@ -269,7 +269,7 @@ export const iaButtonDropdownOption = ({
 export const betaDropdownOption = ({
   onClick,
   selectedOption,
-}: dropdownOptionsInterface): optionInterface => {
+}: dropdownOptionsInterface): OptionInterface => {
   const selectedHandler = (x: optionOnClickCallback) => {
     onClick(x);
   };
@@ -283,7 +283,7 @@ export const betaDropdownOption = ({
 export const spotifyDropdownOption = ({
   onClick,
   selectedOption,
-}: dropdownOptionsInterface): optionInterface => {
+}: dropdownOptionsInterface): OptionInterface => {
   const selectedHandler = (x: optionOnClickCallback) => {
     onClick(x);
   };
@@ -298,7 +298,7 @@ export const webampDropdownOption = ({
   href,
   onClick,
   selectedOption,
-}: dropdownOptionsInterface): optionInterface => {
+}: dropdownOptionsInterface): OptionInterface => {
   const selectedHandler = (x: optionOnClickCallback) => {
     onClick(x);
   };
@@ -313,7 +313,7 @@ export const webampDropdownOption = ({
 export const youtubeDropdownOption = ({
   onClick,
   selectedOption,
-}: dropdownOptionsInterface): optionInterface => {
+}: dropdownOptionsInterface): OptionInterface => {
   const selectedHandler = (x: optionOnClickCallback) => {
     onClick(x);
   };

@@ -2,8 +2,9 @@
   "compilerOptions": {
     "target": "es2018",
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "noEmitOnError": true,
+    "skipLibCheck": true,
     "lib": ["es2017", "dom"],
     "strict": true,
     "esModuleInterop": false,

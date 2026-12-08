@@ -3,9 +3,9 @@ import { html, css, LitElement, TemplateResult, nothing } from 'lit';
 import { property, customElement, query } from 'lit/decorators.js';
 import { cache } from 'lit/directives/cache.js';
 
-import type { optionInterface } from '@internetarchive/ia-dropdown/dist/src/ia-dropdown';
-import type { IaDropdown } from '@internetarchive/ia-dropdown/dist/src/ia-dropdown';
-import '@internetarchive/ia-dropdown/dist/src/ia-dropdown';
+import type { OptionInterface } from '@internetarchive/elements/ia-dropdown/ia-dropdown';
+import type { IADropdown } from '@internetarchive/elements/ia-dropdown/ia-dropdown';
+import '@internetarchive/elements/ia-dropdown/ia-dropdown';
 
 import { channelSelectorRadio } from './style-radio';
 import {
@@ -51,7 +51,7 @@ export class ChannelSelector extends LitElement {
 
   @property({ type: String }) url = '';
 
-  @query('ia-dropdown') iaDropdown!: IaDropdown;
+  @query('ia-dropdown') iaDropdown!: IADropdown;
 
   firstUpdated() {
     this.dispatchEvent(
@@ -128,7 +128,7 @@ export class ChannelSelector extends LitElement {
     this.emitChannelChanged();
   }
 
-  dropdownOptionSelected(selectedOption: optionInterface): void {
+  dropdownOptionSelected(selectedOption: OptionInterface): void {
     // send analytic
     // set value
     this.selected = selectedOption.id as channelTypes;
