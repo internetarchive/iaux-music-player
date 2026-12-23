@@ -197,11 +197,23 @@ export class Album {
   filterFiles(files: File[]): void {
     const images: File[] = [];
     const topLevelTracks = {} as Record<string, TrackDetails>;
+    const playlistOrigs = new Set(this.tracks.map(tr => tr.orig));
+    // the playlist names each track's file, whatever its extension
+    const isTrackFile = (name: string = ''): boolean =>
+      playlistOrigs.has(name) || this.isValidAudioFile(name);
+    const emptyTrackDetails = (): TrackDetails =>
+      ({
+        primary: undefined,
+        spectrogram: undefined,
+        related: [],
+        sampleMp3: undefined,
+        fullMp3: undefined,
+      } as unknown as TrackDetails);
 
     files.forEach((file: File): void => {
       /* pre-checks before discarding non-audio/image files */
       const f = file.rawValue as File;
-      const isAudioFile = this.isValidAudioFile(f.name);
+      const isAudioFile = isTrackFile(f.name);
 
       if (this.isAlbumRelatedFile(f)) {
         this.relatedFiles.push(f);
@@ -219,39 +231,21 @@ export class Album {
           this.isValidAudioFile(f.name) &&
           !topLevelTracks[f.original]
         ) {
-          topLevelTracks[f.original] = {
-            primary: undefined,
-            spectrogram: undefined,
-            related: [],
-            sampleMp3: undefined,
-            fullMp3: undefined,
-          } as unknown as TrackDetails;
+          topLevelTracks[f.original] = emptyTrackDetails();
         }
       }
 
       if (f.source === 'original' && !topLevelTracks[f.name] && isAudioFile) {
-        topLevelTracks[f.name] = {
-          primary: undefined,
-          spectrogram: undefined,
-          related: [],
-          sampleMp3: undefined,
-          fullMp3: undefined,
-        } as unknown as TrackDetails;
+        topLevelTracks[f.name] = emptyTrackDetails();
       }
 
       if (
         f.original &&
-        this.isValidAudioFile(f.original) &&
+        isTrackFile(f.original) &&
         !topLevelTracks[f.original]
       ) {
         // if no track bucket, let's start one
-        topLevelTracks[f.original] = {
-          primary: undefined,
-          spectrogram: undefined,
-          related: [],
-          sampleMp3: undefined,
-          fullMp3: undefined,
-        } as unknown as TrackDetails;
+        topLevelTracks[f.original] = emptyTrackDetails();
       }
 
       if (this.hasScannedLinerNotes(f.name)) {
@@ -261,7 +255,7 @@ export class Album {
       if (this.isValidImageFile(f.name)) {
         // grab spectorgrams, they are always derivatives
         // so they will always have an `original` field
-        if (f.original && this.isValidAudioFile(f.original)) {
+        if (f.original && isTrackFile(f.original)) {
           topLevelTracks[f.original].spectrogram = f as Spectrogram;
         } else {
           // find all album images
@@ -270,20 +264,13 @@ export class Album {
         return;
       }
 
-      if (
-        f.original &&
-        this.isValidAudioFile(f.original) &&
-        !this.isValidAudioFile(f.name)
-      ) {
+      if (f.original && isTrackFile(f.original) && !isAudioFile) {
         // group related, non audio files
         topLevelTracks[f.original].related.push(f);
         return;
       }
 
-      if (
-        !this.isValidAudioFile(f.name) ||
-        (!this.isValidImageFile(f.name) && !this.isValidAudioFile(f.name))
-      ) {
+      if (!isAudioFile) {
         // discard non-audio/image files
         return;
       }
@@ -293,18 +280,11 @@ export class Album {
       // Identify top level track and set it
       const segmentedTrack =
         this.isValidSegmentFile(f.original) && this.isValidAudioFile(f.name);
-      const primaryTrack =
-        f.source === 'original' && this.isValidAudioFile(f.name);
+      const primaryTrack = f.source === 'original';
 
       if (primaryTrack || segmentedTrack) {
         if (!topLevelTracks[f.name]) {
-          topLevelTracks[f.name] = {
-            primary: undefined,
-            spectrogram: undefined,
-            related: [],
-            sampleMp3: undefined,
-            fullMp3: undefined,
-          } as unknown as TrackDetails;
+          topLevelTracks[f.name] = emptyTrackDetails();
         }
         // pin top track file
         topLevelTracks[f.name].primary = f;
@@ -313,16 +293,12 @@ export class Album {
 
       if (f.name.match(/_sample\.mp3$/)?.length && f.original) {
         // get samples
-        topLevelTracks[f.original].sampleMp3 = new File(f);
+        const details = topLevelTracks[f.original];
+        if (details) details.sampleMp3 = new File(f);
         return;
       }
 
-      if (
-        this.isValidAudioFile(f.name) &&
-        !this.isSampleMP3(f.name) &&
-        this.isValidAudioFile(f.original) &&
-        f.original
-      ) {
+      if (!this.isSampleMP3(f.name) && isTrackFile(f.original) && f.original) {
         // if not sample but is mp3 & has original reference
         // that is the full MP3
         if (f.name.match(/.mp3$/)?.length) {
@@ -339,10 +315,10 @@ export class Album {
     // grab detailed tracks
     const allTracks: PlaylistTrack[] = [];
     this.tracks.forEach((tr: PlaylistTrack, i) => {
-      const primaryTrack = topLevelTracks[tr.orig].primary;
+      const details = topLevelTracks[tr.orig] ?? emptyTrackDetails();
 
       const detailedTrackInfo = new Track(
-        { ...tr, ...primaryTrack, details: topLevelTracks[tr.orig] },
+        { ...tr, ...details.primary, details },
         'archive.org'
       ) as PlaylistTrack;
       detailedTrackInfo.setPlaylistInfo(tr);
