@@ -12,16 +12,43 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
           cache: yarn
+      - name: Check the tag matches package.json
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          if [ "${RELEASE_TAG#v}" != "$version" ]; then
+            echo "Release tag $RELEASE_TAG doesn't match package.json version $version"
+            exit 1
+          fi
+      - name: Check a prerelease has a prerelease version
+        if: ${{ github.event.release.prerelease }}
+        run: |
+          if ! node -p 'require("./package.json").version' | grep -q -- '-'; then
+            echo "A prerelease needs a version like 1.2.3-beta.0"
+            exit 1
+          fi
+      - name: Check a final release is on main
+        if: ${{ !github.event.release.prerelease }}
+        run: |
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "Only a prerelease can be published from a commit that isn't on main"
+            exit 1
+          fi
       - run: yarn install --frozen-lockfile
       - run: yarn test
       # Publish with npm (not yarn) so npm provenance / trusted publishing works.
-      - run: |
-          if ${{ github.event.release.prerelease }}; then
+      - env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          if [ "$PRERELEASE" = "true" ]; then
             npm publish --provenance --tag alpha
           else
             npm publish --provenance

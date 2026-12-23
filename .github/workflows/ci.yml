@@ -23,4 +23,6 @@ jobs:
       run: yarn run test
 
     - name: Upload reports
-      run: npx codecov
+      uses: codecov/codecov-action@v7
+      with:
+        fail_ci_if_error: false
