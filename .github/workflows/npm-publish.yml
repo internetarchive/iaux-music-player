@@ -31,7 +31,8 @@ jobs:
       - name: Check a prerelease has a prerelease version
         if: ${{ github.event.release.prerelease }}
         run: |
-          if ! node -p 'require("./package.json").version' | grep -q -- '-'; then
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$version" != *-* ]]; then
             echo "A prerelease needs a version like 1.2.3-beta.0"
             exit 1
           fi
